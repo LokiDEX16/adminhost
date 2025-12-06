@@ -11,7 +11,7 @@ function Badge({ className, variant = 'default', ...props }: BadgeProps) {
     default: 'border-transparent bg-blue-600 text-white hover:bg-blue-700',
     secondary: 'border-transparent bg-gray-600 text-white hover:bg-gray-700',
     destructive: 'border-transparent bg-red-600 text-white hover:bg-red-700',
-    outline: 'text-gray-900'
+    outline: 'text-foreground border border-input hover:bg-accent hover:text-accent-foreground'
   }
 
   return (

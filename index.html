@@ -6,6 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>The House of Clarence - Admin Dashboard</title>
     <meta name="description" content="Admin Dashboard for The House of Clarence E-commerce" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    
+    <!-- Preload critical resources -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
     <style>
       :root {
         --background: 0 0% 100%;
@@ -51,10 +58,58 @@
         --input: 217.2 32.6% 17.5%;
         --ring: 224.3 76.3% 94.1%;
       }
+      
+      /* Loading spinner */
+      .app-loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        background: var(--background);
+        color: var(--foreground);
+      }
+      
+      .spinner {
+        width: 40px;
+        height: 40px;
+        border: 4px solid var(--muted);
+        border-top: 4px solid var(--primary);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+      
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
     </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="app-loading">
+        <div class="spinner" aria-label="Loading"></div>
+      </div>
+    </div>
+    
+    <!-- Error boundary fallback -->
+    <script>
+      window.addEventListener('error', function(e) {
+        console.error('JavaScript Error:', e.error);
+        document.getElementById('root').innerHTML = `
+          <div style="display: flex; align-items: center; justify-content: center; min-height: 100vh; background: var(--background); color: var(--foreground);">
+            <div style="text-align: center; padding: 2rem;">
+              <h1 style="font-size: 2rem; margin-bottom: 1rem;">Something went wrong</h1>
+              <p style="margin-bottom: 1rem;">Please refresh the page or contact support if the problem persists.</p>
+              <button onclick="location.reload()" style="padding: 0.75rem 1.5rem; background: var(--primary); color: var(--primary-foreground); border: none; border-radius: var(--radius); cursor: pointer;">Refresh Page</button>
+            </div>
+          </div>
+        `;
+      });
+      
+      window.addEventListener('unhandledrejection', function(e) {
+        console.error('Unhandled Promise Rejection:', e.reason);
+      });
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

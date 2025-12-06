@@ -1,197 +1,139 @@
 # The House of Clarence - Admin Dashboard
 
-A modern, interactive admin dashboard for The House of Clarence e-commerce brand, built with React, Vite, and Supabase.
+A modern React admin dashboard for managing The House of Clarence e-commerce orders, products, and analytics.
 
 ## Features
 
-### 🛍️ Product Management
-- **CRUD Operations**: Full Create, Read, Update, Delete functionality for products
-- **Real-time Updates**: Live data synchronization using Supabase channels
-- **Image Upload**: Support for product images
-- **Stock Management**: Track inventory levels with low stock alerts
-- **Search & Filter**: Find products quickly by name or description
-
-### 📦 Order Management
-- **Order Overview**: View all orders with key information at a glance
-- **Status Tracking**: Update order status (Pending → In Production → Completed → Shipped)
-- **Customer Details**: Access customer information and shipping addresses
-- **Search & Filter**: Filter orders by status and search by customer name/email
-- **Order Details**: Modal view with complete order information including sample images
-
-### 📊 Analytics Dashboard
-- **Key Metrics**: Total orders, revenue, pending orders, and low stock products
-- **Monthly Revenue Graph**: Visual representation of revenue trends
-- **Order Status Breakdown**: Pie chart showing distribution of order statuses
-- **Real-time Data**: Live updates as orders and products change
-
-### 🎨 UI/UX Features
-- **Responsive Design**: Works seamlessly on desktop, tablet, and mobile
-- **Modern Interface**: Clean, professional design with intuitive navigation
-- **Dark/Light Mode**: Toggle between themes
-- **Toast Notifications**: User-friendly feedback for actions
-- **Loading States**: Smooth loading animations
+- 🛍️ **Products Management** - Add, edit, and manage products
+- 📦 **Orders Management** - Track and update order statuses
+- 📊 **Analytics Dashboard** - View sales and performance metrics
+- 🔐 **Authentication** - Secure login system
+- 🎨 **Modern UI** - Clean, responsive design with Tailwind CSS
 
 ## Tech Stack
 
-- **Frontend**: React 18, Vite, TypeScript
-- **Styling**: TailwindCSS with custom components
-- **Charts**: Recharts for beautiful data visualization
-- **Icons**: Lucide React for consistent, modern icons
-- **Forms**: React Hook Form with Zod validation
+- **Frontend**: React 18, TypeScript, Vite
+- **Styling**: Tailwind CSS, Lucide React
 - **State Management**: Zustand
-- **Database**: Supabase PostgreSQL
-- **Authentication**: Supabase Auth
-- **Real-time**: Supabase Realtime
+- **Forms**: React Hook Form, Zod
+- **UI Components**: Custom components with class-variance-authority
+- **Backend**: Supabase (Authentication, Database)
+- **Toast Notifications**: React Hot Toast
+- **Routing**: React Router DOM
 
-## Installation & Setup
+## Getting Started
 
 ### Prerequisites
-- Node.js (version 16 or higher)
+
+- Node.js (v16 or higher)
 - npm or yarn
 
-### 1. Clone the Repository
+### Installation
+
+1. Clone the repository:
 ```bash
-git clone <repository-url>
-cd the-house-of-clarence-admin
+git clone https://github.com/LokiDEX16/adminhost.git
+cd adminhost
 ```
 
-### 2. Install Dependencies
+2. Install dependencies:
 ```bash
 npm install
 ```
 
-### 3. Environment Setup
-1. Copy the `.env.example` file to `.env.local`:
-```bash
-cp .env.example .env.local
-```
+3. Set up environment variables:
+   - Copy `.env.example` to `.env`
+   - Add your Supabase URL and Anon Key
 
-2. Add your Supabase credentials to `.env.local`:
-```env
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-key
-VITE_SUPABASE_PROJECT_ID=your-project-id
-```
-
-### 4. Database Setup
-Ensure your Supabase database has the following tables:
-
-#### Products Table
-```sql
-CREATE TABLE products (
-  id SERIAL PRIMARY KEY,
-  name VARCHAR(255) NOT NULL,
-  price DECIMAL(10,2) NOT NULL,
-  description TEXT,
-  stock INTEGER DEFAULT 0,
-  is_available BOOLEAN DEFAULT true,
-  category_id INTEGER,
-  image_url TEXT,
-  material VARCHAR(100),
-  customizable BOOLEAN DEFAULT false,
-  created_at TIMESTAMP DEFAULT NOW(),
-  updated_at TIMESTAMP DEFAULT NOW()
-);
-```
-
-#### Orders Table
-```sql
-CREATE TABLE orders (
-  id SERIAL PRIMARY KEY,
-  user_id VARCHAR(255),
-  name VARCHAR(255) NOT NULL,
-  total_amount DECIMAL(10,2) NOT NULL,
-  status VARCHAR(50) DEFAULT 'Pending',
-  full_name VARCHAR(255) NOT NULL,
-  email VARCHAR(255) NOT NULL,
-  phone VARCHAR(20),
-  address TEXT NOT NULL,
-  notes TEXT,
-  sample_images TEXT,
-  created_at TIMESTAMP DEFAULT NOW(),
-  updated_at TIMESTAMP DEFAULT NOW()
-);
-```
-
-### 5. Start the Development Server
+4. Start the development server:
 ```bash
 npm run dev
 ```
 
-The application will start on `http://localhost:3000`
+5. Open your browser and navigate to `http://localhost:3000`
 
-## Usage
+## Environment Variables
 
-### Authentication
-1. Navigate to the login page
-2. Use your Supabase credentials to sign in
-3. You'll be redirected to the dashboard
+Create a `.env` file in the root directory and add:
 
-### Product Management
-- **Add Product**: Click "Add Product" to create new products
-- **Edit Product**: Use the edit button in the products table
-- **Delete Product**: Use the delete button (with confirmation)
-- **Search**: Use the search bar to find specific products
-- **Image Upload**: Upload product images through the product form
+```env
+VITE_SUPABASE_URL=your_supabase_url
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+VITE_SUPABASE_PROJECT_ID=your_supabase_project_id
+```
 
-### Order Management
-- **View Orders**: See all orders in the Orders section
-- **Filter by Status**: Use the dropdown to filter orders
-- **Search Orders**: Search by customer name or email
-- **Update Status**: Change order status directly from the table
-- **View Details**: Click "View" for complete order information
+## Available Scripts
 
-### Analytics
-- **Dashboard**: View key metrics and charts
-- **Real-time Updates**: Charts update automatically as data changes
-- **Quick Actions**: Access main features from the dashboard
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm run preview` - Preview production build
+- `npm run lint` - Run ESLint
+- `npm run lint:css` - Run Stylelint
 
-## Database Integration
+## Deployment
 
-The dashboard connects to your Supabase database using the provided credentials. All CRUD operations are performed directly on your database tables.
+### Vercel
 
-### Real-time Features
-Supabase Realtime ensures that:
-- Product changes are reflected immediately across all admin sessions
-- Order status updates appear in real-time
-- Dashboard metrics update automatically
+This project is configured for easy deployment to Vercel:
 
-## Security
+1. Push your code to GitHub
+2. Connect your repository to Vercel
+3. Set environment variables in Vercel dashboard
+4. Deploy!
 
-- **Authentication**: Protected routes require admin login
-- **Environment Variables**: Sensitive data stored securely
-- **Supabase Auth**: Industry-standard authentication
-- **Route Protection**: Admin-only access to sensitive areas
+### Environment Variables on Vercel
 
-## Browser Support
+Make sure to set these environment variables in your Vercel project settings:
 
-- Chrome (latest)
-- Firefox (latest)
-- Safari (latest)
-- Edge (latest)
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
+- `VITE_SUPABASE_PROJECT_ID`
 
-## Contributing
+## Project Structure
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
+```
+src/
+├── components/          # Reusable components
+│   ├── Layout.tsx      # Main layout component
+│   └── ui/             # UI components (Badge, Card)
+├── lib/
+│   └── supabase.ts     # Supabase configuration and operations
+├── pages/              # Page components
+│   ├── Dashboard.tsx
+│   ├── Login.tsx
+│   ├── Orders.tsx
+│   └── Products.tsx
+├── store/              # State management
+│   └── authStore.ts    # Authentication store
+├── App.tsx             # Main App component
+├── main.tsx            # Application entry point
+└── index.css          # Global styles
+```
+
+## Troubleshooting
+
+### Blank Page on Production
+
+If you see a blank page when deploying:
+
+1. Check browser console for errors
+2. Verify environment variables are set correctly
+3. Ensure Supabase project is properly configured
+4. Check network tab for failed requests
+
+### Common Issues
+
+- **CORS Errors**: Ensure your Supabase project allows your domain
+- **Authentication Issues**: Verify your API keys are correct
+- **Build Errors**: Run `npm run build` locally to test
 
 ## License
 
-This project is licensed under the MIT License.
+This project is open source and available under the [MIT License](LICENSE).
 
 ## Support
 
-For support or questions:
-1. Check the Supabase documentation
-2. Review the code comments
-3. Create an issue in the repository
-
-## Notes
-
-- This dashboard requires a Supabase account and properly configured database
-- Ensure your Supabase project has the necessary tables and permissions
-- Real-time features require Supabase Realtime to be enabled
-- Image uploads require Supabase Storage to be configured
+For support and questions:
+- Check the browser console for error messages
+- Verify your Supabase configuration
+- Ensure all environment variables are set correctly

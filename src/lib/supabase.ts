@@ -1,7 +1,11 @@
 import { createClient } from '@supabase/supabase-js'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || ''
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || ''
+
+if (!supabaseUrl || !supabaseAnonKey) {
+  console.error('Missing Supabase environment variables!')
+}
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey)
 
@@ -114,23 +118,60 @@ export const productOperations = {
 // Database operations for Orders
 export const orderOperations = {
   getAll: async () => {
-    console.log('Fetching orders from supabase...')
-    const result = await supabase.from('orders').select('*').order('created_at', { ascending: false })
-    console.log('Orders fetch result:', result)
-    return result
+    try {
+      console.log('🔍 Fetching orders from Supabase...')
+      console.log('📊 Supabase URL:', supabaseUrl)
+      console.log('🔑 Has Anon Key:', !!supabaseAnonKey)
+      
+      const result = await supabase
+        .from('orders')
+        .select('id, user_id, total_amount, status, full_name, email, phone, address, notes, sample_images, created_at, updated_at')
+        .order('created_at', { ascending: false })
+      
+      console.log('📦 Orders fetch result:', {
+        data: result.data,
+        error: result.error,
+        status: result.status,
+        statusText: result.statusText,
+        count: result.data?.length || 0
+      })
+      
+      if (result.error) {
+        console.error('❌ Supabase error details:', {
+          message: result.error.message,
+          details: result.error.details,
+          hint: result.error.hint,
+          code: result.error.code
+        })
+      }
+      
+      return result
+    } catch (error) {
+      console.error('❌ Exception during order fetch:', error)
+      throw error
+    }
   },
   getById: (id: number) => supabase.from('orders').select('*').eq('id', id).single(),
-  updateStatus: (id: number, status: string) =>
-    supabase.from('orders').update({ status, updated_at: new Date().toISOString() }).eq('id', id).select().single(),
+  updateStatus: async (id: number, status: string) => {
+    console.log(`🔄 Updating order ${id} status to:`, status)
+    const result = await supabase
+      .from('orders')
+      .update({ status, updated_at: new Date().toISOString() })
+      .eq('id', id)
+      .select()
+      .single()
+    console.log('✅ Update result:', result)
+    return result
+  },
   subscribe: (callback: (payload: any) => void) => {
-    console.log('Setting up orders subscription...')
+    console.log('🔔 Setting up orders subscription...')
     const channel = supabase.channel('orders-changes')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, (payload) => {
-        console.log('Order change payload:', payload)
+        console.log('📢 Order change payload:', payload)
         callback(payload)
       })
       .subscribe((status) => {
-        console.log('Orders subscription status:', status)
+        console.log('📡 Orders subscription status:', status)
       })
     return channel
   }

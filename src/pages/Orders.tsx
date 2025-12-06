@@ -11,6 +11,7 @@ import {
   CheckCircle
 } from 'lucide-react'
 import { orderOperations, Order } from '../lib/supabase'
+import { OrdersDebugPanel } from '../components/OrdersDebugPanel'
 
 export function Orders() {
   const [orders, setOrders] = useState<Order[]>([])
@@ -19,12 +20,14 @@ export function Orders() {
   const [statusFilter, setStatusFilter] = useState<string>('All')
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false)
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
+  const [fetchError, setFetchError] = useState<any>(null)
 
   const statusOptions: string[] = ['All', 'Pending', 'In Production', 'Completed', 'Shipped']
 
   const fetchOrders = async (): Promise<void> => {
     try {
       setLoading(true)
+      setFetchError(null)
       console.log('Starting order fetch...')
       
       // Check if orderOperations is available
@@ -39,6 +42,7 @@ export function Orders() {
       
       if (error) {
         console.error('Supabase error:', error)
+        setFetchError(error)
         throw error
       }
       
@@ -72,7 +76,8 @@ export function Orders() {
       }
     } catch (error) {
       console.error('Error fetching orders:', error)
-      toast.error('Failed to fetch orders. Please check your connection.')
+      setFetchError(error)
+      toast.error('Failed to fetch orders. Check the debug panel for details.')
     } finally {
       setLoading(false)
     }
@@ -184,6 +189,14 @@ export function Orders() {
         </div>
       </div>
 
+      {/* Debug Panel */}
+      <OrdersDebugPanel 
+        error={fetchError}
+        loading={loading}
+        ordersCount={orders.length}
+        onRefresh={fetchOrders}
+      />
+
       {/* Search and Filter Bar */}
       <div className="flex flex-col md:flex-row gap-4">
         <div className="relative flex-1">
@@ -214,8 +227,8 @@ export function Orders() {
       {/* Orders Table */}
       <div className="bg-white rounded-lg shadow">
         <div className="overflow-x-auto">
-          <table className="table">
-            <thead className="bg-gray-50">
+          <table className="min-w-full divide-y divide-gray-200">
+            <thead className="table-header-row">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order ID</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
@@ -226,7 +239,7 @@ export function Orders() {
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="table-body">
               {loading ? (
                 <tr>
                   <td colSpan={7} className="px-6 py-8 text-center">
@@ -242,7 +255,7 @@ export function Orders() {
                 </tr>
               ) : (
                 filteredOrders.map((order: Order) => (
-                  <tr key={order.id} className="bg-white border-b hover:bg-gray-50 transition-colors">
+                  <tr key={order.id} className="table-row">
                     <td className="table-cell font-medium">#{order.id}</td>
                     <td className="table-cell">{order.full_name || 'N/A'}</td>
                     <td className="table-cell">
@@ -357,7 +370,7 @@ export function Orders() {
 
                 <div className="flex justify-between items-center pt-4">
                   <div className="flex space-x-2">
-                    <button className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 flex items-center space-x-2">
+                    <button className="inline-flex items-center space-x-2 px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
                       <Download className="h-4 w-4" />
                       <span>Download Invoice</span>
                     </button>

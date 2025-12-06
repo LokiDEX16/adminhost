@@ -132,7 +132,7 @@ export function Layout({ children }: LayoutProps) {
           </button>
         </div>
 
-        <main className="flex-1">
+        <main className="flex-1 p-6">
           {children || <Outlet />}
         </main>
       </div>
